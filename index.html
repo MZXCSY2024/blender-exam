@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blender 零基础三维建模作业教程（考场手感版）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.65); }
+
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.1rem 0.42rem;
+      margin: 0 0.12rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8em;
+      font-weight: 600;
+      line-height: 1.3;
+      border-radius: 0.375rem;
+      border: 1px solid #cbd5e1;
+      border-bottom-width: 2px;
+      background-color: #f8fafc;
+      color: #0f172a;
+      box-shadow: 0 1px 1px rgba(15, 23, 42, 0.05);
+      white-space: nowrap;
+    }
+    .dark kbd {
+      background-color: #1e293b;
+      border-color: #475569;
+      border-bottom-color: #334155;
+      color: #f1f5f9;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+    }
+
+    .color-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.08rem 0.45rem;
+      margin: 0 0.1rem;
+      border-radius: 9999px;
+      font-size: 0.82em;
+      font-weight: 600;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background-color: rgba(241, 245, 249, 0.9);
+      color: #0f172a;
+      vertical-align: middle;
+    }
+    .dark .color-chip {
+      background-color: rgba(30, 41, 59, 0.9);
+      border-color: rgba(71, 85, 105, 0.7);
+      color: #e2e8f0;
+    }
+    .color-dot {
+      width: 0.72rem;
+      height: 0.72rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(0, 0, 0, 0.25);
+      flex-shrink: 0;
+    }
+    .dark .color-dot { border-color: rgba(255, 255, 255, 0.35); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen">
+
+  <!-- 移动端侧边栏遮罩 -->
+  <div id="sidebarOverlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+  <!-- 左侧固定可折叠目录侧边栏 -->
+  <aside id="sidebar" class="fixed top-0 left-0 z-40 h-screen w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out flex flex-col">
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center text-white font-bold shadow-sm">B</div>
+        <div>
+          <h1 class="font-bold text-sm leading-tight text-slate-900 dark:text-white">Blender 新手教程</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">考场手感版 · 共 12 件</p>
+        </div>
+      </div>
+      <button type="button" onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="关闭目录">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50">
+      <div class="flex items-center justify-between text-xs font-medium mb-1.5">
+        <span class="text-slate-600 dark:text-slate-400">总体完成进度</span>
+        <span id="sidebarProgressText" class="text-indigo-600 dark:text-indigo-400 font-semibold">0 / 12 件</span>
+      </div>
+      <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+        <div id="sidebarProgressBar" class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <nav id="tocNav" class="flex-1 overflow-y-auto p-3 space-y-4"></nav>
+
+    <div class="p-3 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
+      <span>进度自动保存在本地</span>
+      <button type="button" onclick="resetProgress()" class="text-rose-500 hover:text-rose-600 hover:underline font-medium">重置进度</button>
+    </div>
+  </aside>
+
+  <!-- 主内容区域 -->
+  <div class="lg:pl-72 flex flex-col min-h-screen">
+    <!-- 顶部粘性工具栏 -->
+    <header class="sticky top-0 z-20 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-3">
+        <button type="button" onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="打开目录">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+
+        <!-- 返回总目录按钮（详情页显示） -->
+        <button
+          type="button"
+          id="backToDirBtn"
+          onclick="showDirectoryView()"
+          class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 transition shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          <span>返回目录</span>
+        </button>
+
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="在目录中搜索模型、步骤或快捷键..."
+            class="w-full pl-9 pr-8 py-1.5 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition"
+          />
+          <button type="button" id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" aria-label="清空搜索">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 ml-auto">
+          <button
+            type="button"
+            onclick="openShortcutModal()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-amber-300/80 dark:border-amber-700/80 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition shrink-0"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span class="hidden sm:inline">功能与快捷键大全</span>
+            <span class="sm:hidden">快捷键</span>
+          </button>
+
+          <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/70">
+            <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+            已完成 <span id="topProgressCount">0</span> / 12 件
+          </span>
+
+          <button
+            type="button"
+            id="themeToggleBtn"
+            onclick="toggleTheme()"
+            class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 text-slate-600 dark:text-amber-300 transition"
+            aria-label="切换深色/浅色主题"
+            title="切换深色/浅色主题"
+          >
+            <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 页面主体 -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
+      <!-- 总目录视图（默认首页） -->
+      <div id="directoryView" class="space-y-8">
+        <section class="rounded-2xl bg-gradient-to-br from-white to-slate-50 dark:from-slate-900 dark:to-slate-900/60 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">选择要学习的模型教程</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">点击任意卡片进入独立分步教程（全程无死板数值，含精细步骤示意图、透视图/三视图与工具名称对照）。</p>
+            </div>
+            <button
+              type="button"
+              onclick="openShortcutModal()"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition shrink-0"
+            >
+              <span>打开功能 & 快捷键大全</span>
+            </button>
+          </div>
+        </section>
+
+        <div id="directoryGrid" class="space-y-10"></div>
+
+        <div id="emptySearchState" class="hidden text-center py-16 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
+          <p class="text-slate-500 dark:text-slate-400 text-sm">没有找到包含该关键词的模型，换个词试试吧。</p>
+          <button type="button" onclick="clearSearch()" class="mt-3 px-4 py-1.5 text-xs font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition">清空搜索</button>
+        </div>
+      </div>
+
+      <!-- 独立模型教程详情视图 -->
+      <div id="detailView" class="hidden space-y-6">
+        <div id="detailNavTop" class="flex flex-wrap items-center justify-between gap-3"></div>
+        <div id="detailContent"></div>
+        <div id="detailNavBottom" class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-800"></div>
+      </div>
+    </main>
+
+    <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-400 dark:text-slate-500 border-t border-slate-200/70 dark:border-slate-800/70 mt-8">
+      Blender 零基础三维建模作业教程 · 进度通过浏览器 localStorage 自动保存
+    </footer>
+  </div>
+
+  <!-- 功能与快捷键大全弹窗 -->
+  <div id="shortcutModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-6">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-900/80">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Blender 功能与快捷键大全</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">支持按「功能描述 / 工具名称 / 快捷键」实时检索</p>
+        </div>
+        <button type="button" onclick="closeShortcutModal()" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200/70 dark:hover:bg-slate-800" aria-label="关闭快捷键大全">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+          <input
+            id="shortcutSearchInput"
+            type="text"
+            placeholder="输入如：挖孔、倒角、挤出、Ctrl+B、比例编辑、圆环..."
+            class="w-full pl-9 pr-4 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500"
+            oninput="renderShortcutList()"
+          />
+        </div>
+        <div id="shortcutCategoryTabs" class="flex flex-wrap gap-1.5 text-xs"></div>
+      </div>
+
+      <div id="shortcutListContainer" class="flex-1 overflow-y-auto p-4 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- 重置进度确认弹窗 -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl w-full max-w-sm p-5 space-y-4">
+      <h3 class="text-base font-bold text-slate-900 dark:text-white">确认重置进度？</h3>
+      <p class="text-sm text-slate-500 dark:text-slate-400">这会清空你已经勾选完成的全部 12 件模型打卡记录，且无法撤销。</p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeResetModal()" class="px-3.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition">取消</button>
+        <button type="button" onclick="confirmResetProgress()" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-rose-600 hover:bg-rose-700 text-white transition">确认重置</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SHORTCUT_DB = [
+      { key: "Shift + A", name: "添加菜单 (Add)", category: "基础", desc: "新建网格（立方体/圆柱/圆环/球）、曲线或空物体" },
+      { key: "Tab", name: "切换编辑模式", category: "基础", desc: "在「物体模式」与「编辑模式（改点/线/面）」之间来回切换" },
+      { key: "1 / 2 / 3", name: "点 / 线 / 面选择模式", category: "选择", desc: "在编辑模式下：按 1 选顶点、按 2 选边线、按 3 选面片" },
+      { key: "G", name: "移动工具 (Grab)", category: "变换", desc: "自由拖动所选物体或元素；再按 X / Y / Z 可锁定单轴移动" },
+      { key: "S", name: "缩放工具 (Scale)", category: "变换", desc: "拉大或缩小所选物体；再按 X / Y / Z 可拉扁或拉长" },
+      { key: "R", name: "旋转工具 (Rotate)", category: "变换", desc: "旋转所选物体；再按 X / Y / Z 可绕指定轴旋转" },
+      { key: "Ctrl + A", name: "应用变换菜单", category: "变换", desc: "点「缩放」把物体的拉伸比例归零为 1，防止后面倒角或布尔歪斜" },
+      { key: "Shift + D", name: "复制物体 (Duplicate)", category: "基础", desc: "复制一份完全相同的物体，紧接着按 X/Y/Z 可沿直线摆放" },
+      { key: "X", name: "删除菜单 (Delete)", category: "基础", desc: "删掉选中的物体、顶点、边线或面片" },
+      { key: "E", name: "挤出工具 (Extrude)", category: "建模", desc: "从选中的面或边长出新的厚度或形状（如挖浴缸内腔、拉出帽冠）" },
+      { key: "I", name: "内插面工具 (Inset)", category: "建模", desc: "在选中的面里面向内缩出一圈同心小面（如木板框厚度、唇口）" },
+      { key: "Ctrl + R", name: "环切工具 (Loop Cut)", category: "建模", desc: "在物体表面一圈一圈切出新的分段线，滚轮滚动可增加刀数" },
+      { key: "Ctrl + B", name: "倒角工具 (Bevel)", category: "建模", desc: "把尖锐的直角边切出圆角过渡；拖动时滚轮滚动可加圆滑分段" },
+      { key: "F", name: "填充面 (Fill)", category: "建模", desc: "把围成一圈的边线或圆环填成一块实心面（如大沿帽初始圆盘）" },
+      { key: "J", name: "连接顶点路径 (Join)", category: "建模", desc: "在同一个面上把两个选中的点连成一条新边（如四棱锥底面 X 撑）" },
+      { key: "O", name: "比例编辑 (Proportional)", category: "塑形", desc: "打开后拖动点/线会带动周围一圈软软地跟着变形；滚轮调影响圈大小" },
+      { key: "桥接循环边", name: "边 → 桥接循环边", category: "建模", desc: "把前后两个正对的洞口连通打穿（如边几的回字形空心框）" },
+      { key: "布尔修改器", name: "右侧扳手 → 布尔 (Boolean)", category: "修改器", desc: "选「差集」并用吸管点切割体，用来在板子上挖圆孔或半圆凹口拉手" },
+      { key: "表面细分", name: "右侧扳手 → 表面细分", category: "修改器", desc: "把生硬的方块自动变得像蛋壳一样圆润光滑（如浴缸建模）" },
+      { key: "线框修改器", name: "右侧扳手 → 线框 (Wireframe)", category: "修改器", desc: "把物体的每一条边线直接变成均匀的细金属杆（如置物架骨架）" },
+      { key: "阵列修改器", name: "右侧扳手 → 阵列 (Array)", category: "修改器", desc: "配合空物体旋转，把一根杆子均匀围成一圈（如小餐桌放射底座）" },
+      { key: "倒角深度", name: "右侧绿线图标 → 几何数据 → 倒角", category: "曲线", desc: "把细细的曲线直接变成有粗细的实心圆管（如弯钩金杆、金属笼）" },
+      { key: "1 / 3 / 7", name: "小键盘正 / 侧 / 顶视图", category: "视图", desc: "按 1 看正面，按 3 看侧面，按 7 看顶面；方便对齐三视图比例" },
+      { key: "原理化 BSDF", name: "右侧红球图标（材质属性）", category: "材质", desc: "调基础色（颜色）、金属度（是不是金属）、粗糙度（哑光还是镜面）" }
+    ];
+
+    const SHORTCUT_KEY_MAP = {};
+    SHORTCUT_DB.forEach(item => { SHORTCUT_KEY_MAP[item.key] = item.name; });
+
+    const TUTORIAL_DATA = [
+      {
+        id: "hw1",
+        title: "作业一（三维场景制作 1）",
+        models: [
+          {
+            id: "hw1-1",
+            number: "1",
+            title: "1. 屏风",
+            shortTitle: "屏风",
+            caption: "五扇折页联排屏风 · 每扇正中大圆孔 · 深灰黑微反光质感",
+            sections: [
+              {
+                heading: "部件一：单扇板体胚子",
+                items: [
+                  "选中默认方块，按 `X` -> 点 **删除**，清出干净画布。",
+                  "按 `Shift + A` -> **网格** -> **立方体**，新建第一扇板坯。",
+                  "沿 **Z 轴** 往上拉高（用 `S` 配合 **Z 方向** 向外拉），让高度目测约为宽度的接近两倍。",
+                  "沿 **Y 轴**（前后厚度方向）往里推缩（用 `S` 配合 **Y 方向** 向内收），压成一块**硬朗扁薄的竖板**；左右宽度用 `S` 配合 **X 方向** 微调。",
+                  "按 `Ctrl + A` -> 点 **缩放**，把拉伸比例归零，防止后续布尔和旋转歪斜。",
+                  "切到 **前视图**（`1`），按 `G` 再按 **Z** 往上推，让板底刚好贴着地面的水平参考线。"
+                ]
+              },
+              {
+                heading: "部件二：正中大圆孔切割体",
+                items: [
+                  "按 `Shift + A` -> **网格** -> **圆柱**，在左下角展开面板把圆分段调多一点，保证圆孔边缘顺滑。",
+                  "按 `R` 再按 **X** 转动 **90°** 左右，让圆柱轴向从**前到后**躺平，正对着屏风板面。",
+                  "用 `S` 向内缩到**略小于屏风板宽度**（左右只留很窄的边框），再按 `G` 挪到板子的**正中偏下或正中心**。",
+                  "切到 **侧视图**（`3`），沿 **Y 轴** 前后拉长或挪动，确认圆柱**完整穿过**板子前后两面。"
+                ]
+              },
+              {
+                heading: "部件三：布尔差集挖孔与直角收口",
+                items: [
+                  "点选 **屏风板** -> 右侧 **修改器属性（扳手图标）** -> **添加修改器** -> **布尔**。",
+                  "**操作** 选 **差集**，**物体** 用吸管点刚才的圆柱，确认穿模范围覆盖整个圆孔后点右上角箭头 -> **应用**。",
+                  "点选切割圆柱，按 `X` -> **删除**，检查孔口切口是否干净且能看到板材厚度。",
+                  "切记：**不要**再加倒角修改器，四条外棱和圆孔边缘都保持干脆的直角。"
+                ]
+              },
+              {
+                heading: "部件四：五扇联排复制与 W 形折角",
+                items: [
+                  "选中第 1 扇，按 `Shift + D` 再按 **X** 往右拖出第 2 扇，让相邻两扇的竖向侧边刚好贴合。",
+                  "按同样方式复制出第 3、4、5 扇，先排成一排并检查高度、孔径是否一致。",
+                  "切到 **顶视图**（`7`），交替选中第 2、4 扇按 `R` 再按 **Z** 往同一侧转出折角；再把第 1、3、5 扇往反方向转出接近的角度。",
+                  "用 `G` 沿 **X / Y 轴** 轻推微调，让五扇连成前后错落的 **W 形折角**，底部四角全部贴地。"
+                ]
+              },
+              {
+                heading: "部件五：哑光偏微反光深灰黑材质",
+                items: [
+                  "框选全部五扇，在右侧 **材质属性（红球图标）** 点 **新建**，**基础色** 调成 `#1C1E22`（近炭黑偏深灰）。",
+                  "**金属度** 只给一点点（不要做成镜面金属），**粗糙度** 调到偏哑光但折角处能看出轻微灰阶过渡。"
+                ]
+              }
+            ]
+          },
+          {
+            id: "hw1-2",
+            number: "2",
+            title: "2. 圆几",
+            shortTitle: "圆几",
+            caption: "白色薄圆盘台面 · 香槟金细金属上下圆环 + 四根竖杆框架",
+            sections: [
+              {
+                heading: "部件一：白色薄圆盘台面",
+                items: [
+                  "按 `Shift + A` -> **网格** -> **圆柱**，圆分段调高一点。",
+                  "用 `S` 配合 **X / Y 方向** 向外拉大台面直径，再用 `S` 配合 **Z 方向** 向内压扁成**薄圆盘**。",
+                  "按 `Ctrl + A` -> **缩放**；进编辑模式（`Tab`）选顶底外圈边，按 `Ctrl + B` 往外轻轻拉出极小的圆角，避免边缘割手。",
+                  "切到前视图，按 `G` 再按 **Z** 抬高到小几的标准桌面高度。"
+                ]
+              },
+              {
+                heading: "部件二：上下两圈香槟金圆环",
+                items: [
+                  "按 `Shift + A` -> **网格** -> **圆环**，在左下角面板把截面管径调细，把大圈放大到**刚好托住桌面底边外缘**。",
+                  "按 `G` 再按 **Z** 挪到**紧贴桌面下缘**，作为上圆环。",
+                  "按 `Shift + D` 复制一份，按 `G` 再按 **Z** 一直往下推到**贴着地面**，作为下圆环。"
+                ]
+              },
+              {
+                heading: "部件三：四根等距细竖杆",
+                items: [
+                  "按 `Shift + A` -> **网格** -> **圆柱**，用 `S` 配合 **X / Y** 缩成纤细金属杆，再用 `S` 配合 **Z** 拉长到刚好卡进上下两圈圆环之间。",
+                  "切到 **顶视图**（`7`），用 `G` 沿 **X 轴** 移到圆环正右边缘。",
+                  "按 `Shift + D` 复制三根，分别用 `G` 沿 **X / Y 轴** 摆到正左、正前、正后四个对称位置，确认上下两端都接牢。"
+                ]
+              },
+              {
+                heading: "部件四：白盘与香槟金金属材质",
+                items: [
+                  "桌面：新建材质，**基础色** 选 `#F5F6F8`（干净白），**粗糙度** 调到柔和半哑光。",
+                  "上下圆环与四根竖杆：新建材质，**基础色** 选 `#C8B99B`（香槟金），**金属度** 拉高，**粗糙度** 调低到细长反光带手感。"
+                ]
+              }
+            ]
+          },
+          {
+            id: "hw1-3",
+            number: "3",
+            title: "3. 边几",
+            shortTitle: "边几",
+            caption: "四面闭合圆角空心框（回字形） · 前后通透 · 四条浅木锥形外八腿",
+            sections: [
+              {
+                heading: "部件一：四面闭合回字形空心框",
+                items: [
+                  "按 `Shift + A` -> **网格** -> **立方体**，用 `S` 配合 **X 方向** 拉宽、**Z 方向** 压扁、**Y 方向** 留出前后进深，按 `Ctrl + A` -> **缩放**。",
+                  "按 `Tab` 进编辑模式，按 `3` 切到面选择，按住 `Shift` 同时选中**正面**和**背面**两块大面。",
+                  "按 `I`（内插面）往里缩出均匀一圈**木板厚度**，点左键确认。",
+                  "点顶部 **边** -> **桥接循环边**，把前后洞口直接打穿，形成前后通透的回字形空心框。"
+                ]
+              },
+              {
+                heading: "部件二：外角大圆角与前缘收边",
+                items: [
+                  "按 `2` 切到线选择，按住 `Shift` 选中空心框 **外侧四条竖向棱边**。",
+                  "按 `Ctrl + B` 往外拉并**向上滚轮**加分段，做出饱满的大圆角；前缘内框也可轻按 `Ctrl + B` 倒出一点圆角。"
+                ]
+              },
+              {
+                heading: "部件三：四条锥形外八木腿",
+                items: [
+                  "退回物体模式，按 `Shift + A` -> **网格** -> **圆柱**，用 `S` 配合 **X / Y** 缩细、**Z** 拉长成桌腿胚子。",
+                  "按 `Tab` 进编辑模式，按 `3` 选**底面**，按 `S` 向内缩细，做出**上粗下细的锥形**。",
+                  "复制出四条，分别用 `G` 摆到空心框底面四角下方，再各自按 `R` 往**外侧方向**微微倾斜（形成外八字），底端对齐地面。"
+                ]
+              },
+              {
+                heading: "部件四：浅色原木材质",
+                items: [
+                  "新建材质，有木纹贴图接 **基础色**（无贴图用 `#DFBC8F`），**粗糙度** 调到温润的半哑光清漆感。"
+                ]
+              }
+            ]
+          },
+          {
+            id: "hw1-4",
+            number: "4",
+            title: "4. 浴缸",
+            shortTitle: "浴缸",
+            caption: "长椭圆蛋壳造型 · 均匀翻边唇口 · 一端略高略窄的不对称靠背",
+            sections: [
+              {
+                heading: "部件一：长椭圆蛋壳外轮廓",
+                items: [
+                  "按 `Shift + A` -> **网格** -> **立方体**，沿 **Y 轴** 用 `S` 拉长、沿 **X 轴** 适度收窄、沿 **Z 轴** 调出缸高，按 `Ctrl + A` -> **缩放**。",
+                  "添加 **表面细分** 修改器，把视图和渲染层级调高，让方盒变成连续圆润的蛋壳底坯。"
+                ]
+              },
+              {
+                heading: "部件二：翻边唇口与容纳内腔",
+                items: [
+                  "按 `Tab` 进编辑模式，用 `Ctrl + R` 在缸身横向加几圈分段线，便于后续顺滑塑形。",
+                  "按 `3` 选**顶面**，按 `I` 向内缩出均匀一圈**翻边唇口宽度**。",
+                  "按 `E` 再按 **Z** 往下压出容纳内腔；用 `S` 配合 **X / Y** 让缸底略微收窄、口沿略微外扩。"
+                ]
+              },
+              {
+                heading: "部件三：不对称靠背与头尾坡度",
+                items: [
+                  "切到 **侧视图**（`3`），按 `O` 打开 **比例编辑**（滚轮调整影响圈大小）。",
+                  "选中**靠背那一端**顶圈顶点，按 `G` 再按 **Z** 微微抬高，并用 `S` 沿横向略收窄。",
+                  "另一端按 `G` 再按 **Z** 略压低、横向略放宽，同时微调内壁斜坡，让靠背角度自然。"
+                ]
+              },
+              {
+                heading: "部件四：亮光白陶瓷材质与浅灰背景",
+                items: [
+                  "新建材质，**基础色** 选 `#F7F8FA`，**金属度** 保持 `0`，**粗糙度** 调低做出亮光陶瓷反光。",
+                  "在世界背景里调成浅灰渐变，让缸沿出现细长柔光高光带。"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "hw2",
+        title: "作业二（三维场景制作 2）",
+        models: [
+          {
+            id: "hw2-1",
+            number: "1",
+            title: "1. 书柜",
+            shortTitle: "书柜",
+            caption: "无背板深色厚外框 · 左列四格递增高度 · 右侧宽格等距分隔",
+            sections: [
+              {
+                heading: "部件一：无背板厚外框",
+                items: [
+                  "新建四个立方体，分别用 `S` 拉成上下横框与左右竖框，拼成**接近正方形的厚边框**；**Y 方向** 进深保持较浅（挂墙薄立面），**不要**建背板。",
+                  "四边厚度尽量一致，拼好后按 `Ctrl + A` -> **缩放**。"
+                ]
+              },
+              {
+                heading: "部件二：左侧窄列与递增四格",
+                items: [
+                  "复制一块竖板，用 `G` 沿 **X 轴** 移到框内**偏左约三分之一**处，隔出左窄右宽。",
+                  "在左侧窄格里放入三块薄横板，用 `G` 再按 **Z** 调成**最底格最小、往上逐格变高**。"
+                ]
+              },
+              {
+                heading: "部件三：右侧大开间层板",
+                items: [
+                  "在右侧宽格里放入三到四块薄横板，用 `G` 再按 **Z** 调成**上下等距**。",
+                  "层板厚度目测略薄于外框，前缘保持平直直角，**不要**加倒角。"
+                ]
+              },
+              {
+                heading: "部件四：深胡桃哑光材质",
+                items: [
+                  "新建材质，**基础色** 选 `#1E1815`（深胡桃/近黑褐），**粗糙度** 拉高到哑光，格口内部自然形成深色遮蔽。"
+                ]
+              }
+            ]
+          },
+          {
+            id: "hw2-2",
+            number: "2",
+            title: "2. 置物架",
+            shortTitle: "置物架",
+            caption: "四棱锥金色金属线框 · 底部对角 X 形交叉撑 · 上窄下宽双层浅木搁板",
+            sections: [
+              {
+                heading: "部件一：四棱锥主骨架与底部 X 撑",
+                items: [
+                  "按 `Shift + A` -> **网格** -> **圆锥**，在左下角面板把 **顶点** 改成 **4**，得到正方形底面的四棱锥。",
+                  "按 `Ctrl + A` -> **缩放**；按 `Tab` 进编辑模式，按 `1` 选底面相对两角按 `J` 连线，再连另一组对角做出 **X 形交叉撑**。"
+                ]
+              },
+              {
+                heading: "部件二：金属细线框转换",
+                items: [
+                  "退回物体模式，添加 **线框（Wireframe）** 修改器，把厚度调成纤细均匀的金属杆手感（也可用曲线倒角替代）。"
+                ]
+              },
+              {
+                heading: "部件三：上下双层浅木搁板",
+                items: [
+                  "新建立方体用 `S` 压扁成薄板作为 **下层搁板**，移到四棱锥中下部并缩放到刚好卡进四根斜杆内。",
+                  "按 `Shift + D` 复制一份往上推作为 **上层搁板**，按 `S` 向内缩窄到贴合上部斜杆，保持直角收边。"
+                ]
+              },
+              {
+                heading: "部件四：镀金线框与浅木材质",
+                items: [
+                  "金属线框：**基础色** `#E5C158`，**金属度** 拉满，**粗糙度** 调低做出长条高光。",
+                  "木板：**基础色** `#E9D8A6`（有贴图接贴图），**粗糙度** 拉高到哑光。"
+                ]
+              }
+            ]
+          },
+          {
+            id: "hw2-3",
+            number: "3",
+            title: "3. 植物装饰",
+            shortTitle: "植物装饰",
+            caption: "水滴纺锤形金属笼 · 底部圆环扣浅碗花盆（不含绿植）",
+            sections: [
+              {
+                heading: "部件一：水滴纺锤形金属笼条",
+                items: [
+                  "按 `Shift + A` -> **网格** -> **经纬球（UV 球）**，用 `S` 配合 **Z** 拉长成水滴/纺锤轮廓。",
+                  "按 `O` 打开比例编辑，把中下部往外轻鼓出腰鼓感。",
+                  "进编辑模式删掉横纬线，只留均匀分布的**竖向弧形边线**（十几根左右）。",
+                  "退回物体模式，右键 **转换为曲线**，在曲线属性里打开 **倒角深度** 调出细圆金属条。"
+                ]
+              },
+              {
+                heading: "部件二：底部圆环与浅碗花盆",
+                items: [
+                  "新建一个细 **圆环** 放在底部，刚好扣住所有金属条下端。",
+                  "新建圆柱，进编辑模式用 `E` 往上长高、用 `S` 向外扩成**浅碗形**，口沿微外翻并卡进底环；材质选 `#CBD5E1`（浅灰哑光）。"
+                ]
+              }
+            ]
+          },
+          {
+            id: "hw2-4",
+            number: "4",
+            title: "4. 沙发",
+            shortTitle: "沙发",
+            caption: "高靠背与三段式侧翼 · 内凹包边缝线 · 四条外八浅木锥形腿",
+            sections: [
+              {
+                heading: "部件一：竖直高靠背与三段侧翼",
+                items: [
+                  "新建立方体，沿 **Z** 拉成**竖直高靠背**（高度目测约为坐面离地高度的两倍）。",
+                  "左右各建一片 **侧翼板**，顶部比靠背略高，向下顺延到扶手高度，与靠背之间留出窄缝。"
+                ]
+              },
+              {
+                heading: "部件二：扶手、坐垫与内凹缝线",
+                items: [
+                  "左右各放水平长方体作 **扶手**，前段用 `Ctrl + B` 往外拉出大圆角过渡到前立面。",
+                  "中间放厚实 **坐垫**，前缘用 `G` 略往前推；在各块面交界处用 `Ctrl + R` 切双线，选中间细面按 `E` 往里推做成内凹缝线。"
+                ]
+              },
+              {
+                heading: "部件三：外八锥形木腿与深蓝布艺",
+                items: [
+                  "底部四角各放一条上粗下细的锥形腿，按 `R` 向外微倾成外八字。",
+                  "布料选 `#1D3557`（深蓝），**粗糙度** 拉高到完全哑光织物感；木腿选浅木色。"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "hw3",
+        title: "作业三（三维场景制作 3）",
+        models: [
+          {
+            id: "hw3-1",
+            number: "1",
+            title: "1. 茶几",
+            shortTitle: "茶几",
+            caption: "厚圆盘石材桌面 · 略内凹金色圆锥台底座 · 哑光与镜面对比",
+            sections: [
+              {
+                heading: "部件一：石材厚圆盘桌面",
+                items: [
+                  "按 `Shift + A` -> **网格** -> **圆柱**，用 `S` 配合 **X / Y** 拉大直径、**Z** 压成有一定厚度的圆盘。",
+                  "材质接米黄/灰白大理石或洞石贴图（无贴图用 `#ECEAE4`），**粗糙度** 调到微磨光状态。"
+                ]
+              },
+              {
+                heading: "部件二：金色内凹圆锥台底座",
+                items: [
+                  "在桌面正下方新建 **圆锥**，顶部截平并缩到约为底面一半宽。",
+                  "进编辑模式用 `Ctrl + R` 在腰部切一圈线，按 `S` 往里轻收做出**略微内凹**的侧面。",
+                  "材质选 `#E5C158`（金色），**金属度** 拉满，**粗糙度** 调低做出镜面亮带。"
+                ]
+              }
+            ]
+          },
+          {
+            id: "hw3-2",
+            number: "2",
+            title: "2. 小餐桌",
+            shortTitle: "小餐桌",
+            caption: "深灰/黑色薄圆盘桌面 · 放射状金杆上窄下宽 · 底部内折汇聚小圆环",
+            sections: [
+              {
+                heading: "部件一：深色薄圆盘桌面",
+                items: [
+                  "新建 **圆柱**，用 `S` 配合 **Z** 压成很薄的圆盘，外缘轻倒小角。",
+                  "材质选 `#1E293B`（深灰/黑色），调到柔和半哑光。"
+                ]
+              },
+              {
+                heading: "部件二：放射状 U 型折弯细杆",
+                items: [
+                  "新建 **曲线**，切到前视图进编辑模式，拉成**上端贴桌面底 -> 向下向外斜展 -> 底部圆弧往里折弯 -> 指向中心小圆环**的弯钩。",
+                  "在曲线 **倒角深度** 调出纤细圆管；中心放 **空物体**，给弯钩杆加 **阵列** 修改器（勾选物体偏移选空物体），旋转空物体围成一圈。"
+                ]
+              },
+              {
+                heading: "部件三：底部中心小圆环与香槟金材质",
+                items: [
+                  "在底部弯杆端头汇聚处放一个小 **圆环**，管径与杆子一致并接牢。",
+                  "底座材质选 `#C8AD7F`（香槟金），**金属度** 拉满，**粗糙度** 调低。"
+                ]
+              }
+            ]
+          },
+          {
+            id: "hw3-3",
+            number: "3",
+            title: "3. 储物柜",
+            shortTitle: "储物柜",
+            caption: "四层白木交替抽屉（白-木-白-木） · 每层双半圆凹口拉手 · 浅木外八腿",
+            sections: [
+              {
+                heading: "部件一：柜体外壳",
+                items: [
+                  "新建 **立方体**，拉成竖向略宽的矩形柜体，按 `Ctrl + A` -> **缩放**，边缘只做极小倒角。"
+                ]
+              },
+              {
+                heading: "部件二：四层白木交替抽屉与双凹口拉手",
+                items: [
+                  "正面用 `Ctrl + R` 横向均分切出 **四层抽屉面板**（从上到下：**白 - 浅木 - 白 - 浅木**），层间留极细暗缝。",
+                  "放两个小圆柱躺平在第一层顶边对称位置，往下复制三排，让**每层顶边都有两个对称半圆凹口**，用 **布尔差集** 挖出并将内面涂深灰/黑。"
+                ]
+              },
+              {
+                heading: "部件三：四条浅木外八腿与材质",
+                items: [
+                  "底部四角放上粗下细的锥形腿，按 `R` 向外微倾成外八字。",
+                  "白抽屉用 `#EEF1F4` 偏哑光；第 2、4 层抽屉和腿用浅橡木横向纹理或 `#DFBC8F`。"
+                ]
+              }
+            ]
+          },
+          {
+            id: "hw3-4",
+            number: "4",
+            title: "4. 大沿帽",
+            shortTitle: "大沿帽",
+            caption: "波浪上翘宽帽檐 · 圆筒帽冠与折边 · 顶部浅坑与凸起圆环",
+            sections: [
+              {
+                heading: "部件一：波浪上翘宽帽檐",
+                items: [
+                  "新建 **圆环**，按 `F` 填成圆盘，再用 `I` 内插出几圈同心环。",
+                  "按 `O` 打开比例编辑，**前缘**用 `G + Z` 略压低、**左右两侧**明显往上翘、**后缘**微微回落，形成波浪宽檐。"
+                ]
+              },
+              {
+                heading: "部件二：圆筒帽冠与浅坑凸环",
+                items: [
+                  "选中心面按 `E + Z` 拉出低矮圆筒帽冠，交界处收紧出折边；顶面按 `I` 缩圈后再按 `E + Z` 往下压出浅坑，坑沿留圆润凸起。"
+                ]
+              },
+              {
+                heading: "部件三：紫色毛毡材质",
+                items: [
+                  "新建材质，**基础色** 选 `#4B2C5E`，**粗糙度** 拉到最高接近完全哑光，呈现细腻绒面。"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const MODEL_SVGS = {
+      "hw1-1": `
+        <svg viewBox="0 0 260 150" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="260" height="150" rx="10" class="fill-slate-100 dark:fill-slate-800/70"/>
+          <line x1="18" y1="128" x2="242" y2="128" class="stroke-slate-300 dark:stroke-slate-600" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <polygon points="28,26 68,34 68,125 28,118" fill="#23262c" stroke="#475569" stroke-width="1.1"/>
+          <circle cx="48" cy="76" r="13" class="fill-slate-100 dark:fill-slate-800" stroke="#64748b" stroke-width="1"/>
+          <polygon points="68,34 108,26 108,118 68,125" fill="#181a1f" stroke="#475569" stroke-width="1.1"/>
+          <ellipse cx="88" cy="76" rx="11" ry="13" class="fill-slate-100 dark:fill-slate-800" stroke="#64748b" stroke-width="1"/>
+          <polygon points="108,26 152,34 152,125 108,118" fill="#23262c" stroke="#475569" stroke-width="1.1"/>
+          <circle cx="130" cy="76" r="13" class="fill-slate-100 dark:fill-slate-800" stroke="#64748b" stroke-width="1"/>
+          <polygon points="152,34 192,26 192,118 152,125" fill="#181a1f" stroke="#475569" stroke-width="1.1"/>
+          <ellipse cx="172" cy="76" rx="11" ry="13" class="fill-slate-100 dark:fill-slate-800" stroke="#64748b" stroke-width="1"/>
+          <polygon points="192,26 232,34 232,125 192,118" fill="#23262c" stroke="#475569" stroke-width="1.1"/>
+          <circle cx="212" cy="76" r="13" class="fill-slate-100 dark:fill-slate-800" stroke="#64748b" stroke-width="1"/>
+          <text x="130" y="16" text-anchor="middle" font-size="10" class="fill-slate-500 dark:fill-slate-400">5 扇折页 · 正中大圆孔 · 微反光</text>
+        </svg>`,
+      "hw1-2": `
+        <svg viewBox="0 0 260 150" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="260" height="150" rx="10" class="fill-slate-100 dark:fill-slate-800/70"/>
+          <line x1="28" y1="130" x2="232" y2="130" class="stroke-slate-300 dark:stroke-slate-600" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <ellipse cx="130" cy="121" rx="56" ry="11" stroke="#b8a98a" stroke-width="3" fill="none"/>
+          <line x1="75" y1="42" x2="75" y2="118" stroke="#c8b99b" stroke-width="3.2"/>
+          <line x1="185" y1="42" x2="185" y2="118" stroke="#c8b99b" stroke-width="3.2"/>
+          <line x1="110" y1="40" x2="110" y2="112" stroke="#a8997c" stroke-width="2.4"/>
+          <line x1="150" y1="40" x2="150" y2="112" stroke="#a8997c" stroke-width="2.4"/>
+          <ellipse cx="130" cy="42" rx="56" ry="11" stroke="#b8a98a" stroke-width="3" fill="none"/>
+          <path d="M72,32 L72,40 A58,11 0 0,0 188,40 L188,32 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.1"/>
+          <ellipse cx="130" cy="32" rx="58" ry="11" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+          <text x="130" y="16" text-anchor="middle" font-size="10" class="fill-slate-500 dark:fill-slate-400">白色圆盘 · 香槟金双环 4 杆框架</text>
+        </svg>`,
+      "hw1-3": `
+        <svg viewBox="0 0 260 150" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="260" height="150" rx="10" class="fill-slate-100 dark:fill-slate-800/70"/>
+          <line x1="28" y1="132" x2="232" y2="132" class="stroke-slate-300 dark:stroke-slate-600" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <polygon points="84,88 92,88 72,130 66,130" fill="#b08968" stroke="#7f5539" stroke-width="1"/>
+          <polygon points="168,88 176,88 194,130 188,130" fill="#b08968" stroke="#7f5539" stroke-width="1"/>
+          <polygon points="98,86 105,86 90,124 85,124" fill="#9c7554" stroke="#7f5539" stroke-width="0.9"/>
+          <polygon points="155,86 162,86 174,124 169,124" fill="#9c7554" stroke="#7f5539" stroke-width="0.9"/>
+          <rect x="60" y="32" width="140" height="58" rx="11" fill="#dfbc8f" stroke="#7f5539" stroke-width="1.5"/>
+          <rect x="75" y="44" width="110" height="34" rx="4" class="fill-slate-100 dark:fill-slate-800" stroke="#9c7554" stroke-width="1.2"/>
+          <text x="130" y="18" text-anchor="middle" font-size="10" class="fill-slate-500 dark:fill-slate-400">四面闭合回字框 · 前后通透</text>
+        </svg>`,
+      "hw1-4": `
+        <svg viewBox="0 0 260 150" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="260" height="150" rx="10" class="fill-slate-100 dark:fill-slate-800/70"/>
+          <line x1="28" y1="128" x2="232" y2="128" class="stroke-slate-300 dark:stroke-slate-600" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <path d="M40,64 C40,108 64,126 96,126 L170,126 C204,126 220,100 220,50 C178,60 84,66 40,64 Z" fill="#f7f8fa" stroke="#94a3b8" stroke-width="1.5"/>
+          <path d="M40,64 C76,46 176,38 220,50 C200,66 90,76 40,64 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2"/>
+          <path d="M46,64 C90,72 192,64 214,51" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+          <text x="130" y="20" text-anchor="middle" font-size="10" class="fill-slate-500 dark:fill-slate-400">右侧靠背略高 · 翻边唇口</text>
+        </svg>`,
+      "hw2-1": `
+        <svg viewBox="0 0 260 150" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="260" height="150" rx="10" class="fill-slate-100 dark:fill-slate-800/70"/>
+          <rect x="62" y="26" width="136" height="106" fill="none" stroke="#1e1815" stroke-width="7"/>
+          <rect x="104" y="29" width="5" height="100" fill="#1e1815"/>
+          <rect x="65" y="106" width="39" height="4" fill="#1e1815"/>
+          <rect x="65" y="83" width="39" height="4" fill="#1e1815"/>
+          <rect x="65" y="55" width="39" height="4" fill="#1e1815"/>
+          <rect x="109" y="53" width="86" height="4" fill="#2d2420"/>
+          <rect x="109" y="79" width="86" height="4" fill="#2d2420"/>
+          <rect x="109" y="105" width="86" height="4" fill="#2d2420"/>
+          <text x="130" y="16" text-anchor="middle" font-size="10" class="fill-slate-500 dark:fill-slate-400">左 4 格递增 · 右等距大格 · 无背板</text>
+        </svg>`,
+      "hw2-2": `
+        <svg viewBox="0 0 260 150" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="260" height="150" rx="10" class="fill-slate-100 dark:fill-slate-800/70"/>
+          <line x1="28" y1="132" x2="232" y2="132" class="stroke-slate-300 dark:stroke-slate-600" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <polygon points="84,126 176,126 188,112 98,112" stroke="#b89448" stroke-width="2" fill="none"/>
+          <line x1="84" y1="126" x2="188" y2="112" stroke="#d4af37" stroke-width="1.7"/>
+          <line x1="176" y1="126" x2="98" y2="112" stroke="#d4af37" stroke-width="1.7"/>
+          <polygon points="103,89 158,89 166,81 112,81" fill="#e9d8a6" stroke="#b08968" stroke-width="1.1"/>
+          <polygon points="116,57 146,57 151,51 121,51" fill="#e9d8a6" stroke="#b08968" stroke-width="1.1"/>
+          <line x1="131" y1="22" x2="84" y2="126" stroke="#e5c158" stroke-width="2.6" stroke-linecap="round"/>
+          <line x1="131" y1="22" x2="176" y2="126" stroke="#e5c158" stroke-width="2.6" stroke-linecap="round"/>
+          <line x1="131" y1="22" x2="98" y2="112" stroke="#b89448" stroke-width="2" stroke-linecap="round"/>
+          <line x1="131" y1="22" x2="188" y2="112" stroke="#b89448" stroke-width="2" stroke-linecap="round"/>
+          <text x="130" y="15" text-anchor="middle" font-size="10" class="fill-slate-500 dark:fill-slate-400">四棱锥金色线框 · 底部 X 撑 · 双层木板</text>
+        </svg>`,
+      "hw2-3": `
+        <svg viewBox="0 0 260 150" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="260" height="150" rx="10" class="fill-slate-100 dark:fill-slate-800/70"/>
+          <line x1="130" y1="8" x2="130" y2="24" stroke="#334155" stroke-width="1.6"/>
+          <path d="M130,24 C88,56 84,90 112,114" stroke="#1e293b" stroke-width="1.6"/>
+          <path d="M130,24 C172,56 176,90 148,114" stroke="#1e293b" stroke-width="1.6"/>
+          <path d="M130,24 C106,58 104,90 120,114" stroke="#334155" stroke-width="1.4"/>
+          <path d="M130,24 C154,58 156,90 140,114" stroke="#334155" stroke-width="1.4"/>
+          <path d="M130,24 L130,114" stroke="#475569" stroke-width="1.1"/>
+          <path d="M106,108 L154,108 Q147,128 130,128 Q113,128 106,108 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.3"/>
+          <ellipse cx="130" cy="111" rx="22" ry="3" stroke="#1e293b" stroke-width="1.8"/>
+          <text x="130" y="142" text-anchor="middle" font-size="10" class="fill-slate-500 dark:fill-slate-400">水滴金属笼 · 浅碗花盆（不含绿植）</text>
+        </svg>`,
+      "hw2-4": `
+        <svg viewBox="0 0 260 150" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="260" height="150" rx="10" class="fill-slate-100 dark:fill-slate-800/70"/>
+          <line x1="28" y1="132" x2="232" y2="132" class="stroke-slate-300 dark:stroke-slate-600" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <polygon points="80,108 88,108 75,131 70,131" fill="#d4a373"/>
+          <polygon points="172,108 180,108 190,131 185,131" fill="#d4a373"/>
+          <rect x="62" y="28" width="18" height="66" rx="5" fill="#162944" stroke="#0f172a" stroke-width="1.1"/>
+          <rect x="180" y="28" width="18" height="66" rx="5" fill="#162944" stroke="#0f172a" stroke-width="1.1"/>
+          <rect x="84" y="32" width="92" height="60" rx="5" fill="#1d3557" stroke="#0f172a" stroke-width="1.1"/>
+          <rect x="59" y="74" width="26" height="36" rx="7" fill="#23416b" stroke="#0f172a" stroke-width="1.1"/>
+          <rect x="175" y="74" width="26" height="36" rx="7" fill="#23416b" stroke="#0f172a" stroke-width="1.1"/>
+          <rect x="85" y="83" width="90" height="21" rx="4" fill="#264673" stroke="#0f172a" stroke-width="1.1"/>
+          <rect x="85" y="102" width="90" height="9" rx="2" fill="#162944"/>
+          <text x="130" y="18" text-anchor="middle" font-size="10" class="fill-slate-500 dark:fill-slate-400">三段式靠背侧翼 · 内凹缝线</text>
+        </svg>`,
+      "hw3-1": `
+        <svg viewBox="0 0 260 150" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="260" height="150" rx="10" class="fill-slate-100 dark:fill-slate-800/70"/>
+          <line x1="28" y1="128" x2="232" y2="128" class="stroke-slate-300 dark:stroke-slate-600" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <path d="M106,60 Q108,94 82,126 L178,126 Q152,94 154,60 Z" fill="#e5c158" stroke="#b8860b" stroke-width="1.3"/>
+          <path d="M118,60 Q120,94 108,126" stroke="#fff3b0" stroke-width="3.5" opacity="0.65"/>
+          <path d="M42,40 L42,54 A88,16 0 0,0 218,54 L218,40 Z" fill="#d6d3cd" stroke="#94a3b8" stroke-width="1.3"/>
+          <ellipse cx="130" cy="40" rx="88" ry="16" fill="#eceae4" stroke="#94a3b8" stroke-width="1.3"/>
+          <text x="130" y="18" text-anchor="middle" font-size="10" class="fill-slate-500 dark:fill-slate-400">哑光石材圆盘 · 镜面金色底座</text>
+        </svg>`,
+      "hw3-2": `
+        <svg viewBox="0 0 260 150" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="260" height="150" rx="10" class="fill-slate-100 dark:fill-slate-800/70"/>
+          <line x1="28" y1="133" x2="232" y2="133" class="stroke-slate-300 dark:stroke-slate-600" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <ellipse cx="130" cy="124" rx="22" ry="6" stroke="#a68a56" stroke-width="2.2" fill="none"/>
+          <path d="M98,40 L76,112 Q76,126 108,124" stroke="#c8ad7f" stroke-width="1.8" fill="none"/>
+          <path d="M106,41 L88,116 Q88,128 112,126" stroke="#d8b878" stroke-width="1.8" fill="none"/>
+          <path d="M116,42 L106,119 Q106,129 120,127" stroke="#c8ad7f" stroke-width="1.8" fill="none"/>
+          <path d="M130,42 L130,124" stroke="#d8b878" stroke-width="1.8"/>
+          <path d="M144,42 L154,119 Q154,129 140,127" stroke="#c8ad7f" stroke-width="1.8" fill="none"/>
+          <path d="M154,41 L172,116 Q172,128 148,126" stroke="#d8b878" stroke-width="1.8" fill="none"/>
+          <path d="M162,40 L184,112 Q184,126 152,124" stroke="#c8ad7f" stroke-width="1.8" fill="none"/>
+          <path d="M72,32 L72,38 A58,7 0 0,0 188,38 L188,32 Z" fill="#1e293b"/>
+          <ellipse cx="130" cy="32" rx="58" ry="7" fill="#334155" stroke="#0f172a" stroke-width="1.1"/>
+          <text x="130" y="16" text-anchor="middle" font-size="10" class="fill-slate-500 dark:fill-slate-400">深色薄圆盘 · 放射金杆底部内折汇聚</text>
+        </svg>`,
+      "hw3-3": `
+        <svg viewBox="0 0 260 150" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="260" height="150" rx="10" class="fill-slate-100 dark:fill-slate-800/70"/>
+          <line x1="28" y1="133" x2="232" y2="133" class="stroke-slate-300 dark:stroke-slate-600" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <polygon points="86,108 94,108 82,132 77,132" fill="#d4a373"/>
+          <polygon points="166,108 174,108 183,132 178,132" fill="#d4a373"/>
+          <rect x="74" y="26" width="112" height="86" rx="2.5" fill="#eef1f4" stroke="#94a3b8" stroke-width="1.3"/>
+          <rect x="78" y="29" width="104" height="19" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.8"/>
+          <path d="M98,29 A7,4.8 0 0,0 112,29 Z" fill="#1e293b"/>
+          <path d="M148,29 A7,4.8 0 0,0 162,29 Z" fill="#1e293b"/>
+          <rect x="78" y="49" width="104" height="19" fill="#e6ccb2" stroke="#b08968" stroke-width="0.8"/>
+          <path d="M98,49 A7,4.8 0 0,0 112,49 Z" fill="#1e293b"/>
+          <path d="M148,49 A7,4.8 0 0,0 162,49 Z" fill="#1e293b"/>
+          <rect x="78" y="69" width="104" height="19" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.8"/>
+          <path d="M98,69 A7,4.8 0 0,0 112,69 Z" fill="#1e293b"/>
+          <path d="M148,69 A7,4.8 0 0,0 162,69 Z" fill="#1e293b"/>
+          <rect x="78" y="89" width="104" height="19" fill="#ddb892" stroke="#b08968" stroke-width="0.8"/>
+          <path d="M98,89 A7,4.8 0 0,0 112,89 Z" fill="#1e293b"/>
+          <path d="M148,89 A7,4.8 0 0,0 162,89 Z" fill="#1e293b"/>
+          <text x="130" y="16" text-anchor="middle" font-size="10" class="fill-slate-500 dark:fill-slate-400">四层白木交替 · 每层双半圆凹口拉手</text>
+        </svg>`,
+      "hw3-4": `
+        <svg viewBox="0 0 260 150" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="260" height="150" rx="10" class="fill-slate-100 dark:fill-slate-800/70"/>
+          <path d="M30,80 C64,110 196,110 230,80 C204,88 172,96 130,96 C88,96 56,88 30,80 Z" fill="#3a204a" stroke="#261233" stroke-width="1.1"/>
+          <path d="M30,80 C62,106 198,106 230,80 C198,70 62,70 30,80 Z" fill="#5e3a76" stroke="#3a204a" stroke-width="1.3"/>
+          <path d="M88,82 L92,40 Q130,50 168,40 L172,82 Q130,92 88,82 Z" fill="#4b2c5e" stroke="#2e193b" stroke-width="1.3"/>
+          <ellipse cx="130" cy="40" rx="38" ry="9" fill="#6b4482" stroke="#3a204a" stroke-width="1.3"/>
+          <ellipse cx="130" cy="41" rx="26" ry="5.5" fill="#331a42"/>
+          <path d="M98,35 Q130,30 162,35" stroke="#b388d9" stroke-width="2" opacity="0.7" stroke-linecap="round"/>
+          <text x="130" y="18" text-anchor="middle" font-size="10" class="fill-slate-500 dark:fill-slate-400">波浪上翘宽檐 · 浅坑凸环顶</text>
+        </svg>`
+    };
+
+    const MODEL_THREE_VIEWS = {
+      "hw1-1": `
+        <svg viewBox="0 0 260 130" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="260" height="130" rx="10" class="fill-slate-100 dark:fill-slate-800/70"/>
+          <g transform="translate(8, 16)">
+            <rect x="0" y="8" width="13.5" height="62" fill="#23262c" stroke="#475569" stroke-width="0.9"/>
+            <circle cx="6.75" cy="39" r="4.5" class="fill-slate-100 dark:fill-slate-800" stroke="#64748b" stroke-width="0.7"/>
+            <rect x="14.5" y="8" width="13.5" height="62" fill="#181a1f" stroke="#475569" stroke-width="0.9"/>
+            <ellipse cx="21.25" cy="39" rx="3.5" ry="4.5" class="fill-slate-100 dark:fill-slate-800" stroke="#64748b" stroke-width="0.7"/>
+            <rect x="29" y="8" width="13.5" height="62" fill="#23262c" stroke="#475569" stroke-width="0.9"/>
+            <circle cx="35.75" cy="39" r="4.5" class="fill-slate-100 dark:fill-slate-800" stroke="#64748b" stroke-width="0.7"/>
+            <rect x="43.5" y="8" width="13.5" height="62" fill="#181a1f" stroke="#475569" stroke-width="0.9"/>
+            <ellipse cx="50.25" cy="39" rx="3.5" ry="4.5" class="fill-slate-100 dark:fill-slate-800" stroke="#64748b" stroke-width="0.7"/>
+            <rect x="58" y="8" width="13.5" height="62" fill="#23262c" stroke="#475569" stroke-width="0.9"/>
+            <circle cx="64.75" cy="39" r="4.5" class="fill-slate-100 dark:fill-slate-800" stroke="#64748b" stroke-width="0.7"/>
+            <text x="36" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">正视图 (1)</text>
+          </g>
+          <line x1="88" y1="12" x2="88" y2="118" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1"/>
+          <g transform="translate(96, 16)">
+            <polyline points="4,48 18,28 32,48 46,28 60,48 74,28" stroke="#181a1f" stroke-width="4.2" stroke-linejoin="miter" fill="none"/>
+            <text x="38" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">顶视图 (7)</text>
+          </g>
+          <line x1="178" y1="12" x2="178" y2="118" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1"/>
+          <g transform="translate(190, 16)">
+            <rect x="14" y="8" width="30" height="62" fill="#23262c" stroke="#475569" stroke-width="1"/>
+            <line x1="21" y1="8" x2="21" y2="70" stroke="#475569" stroke-width="0.8"/>
+            <line x1="37" y1="8" x2="37" y2="70" stroke="#475569" stroke-width="0.8"/>
+            <text x="29" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">侧视图 (3)</text>
+          </g>
+        </svg>`,
+      "hw1-2": `
+        <svg viewBox="0 0 260 130" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="260" height="130" rx="10" class="fill-slate-100 dark:fill-slate-800/70"/>
+          <g transform="translate(12, 16)">
+            <rect x="6" y="12" width="56" height="5.5" rx="1" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+            <rect x="8" y="17.5" width="52" height="3.2" fill="#c8b99b"/>
+            <rect x="8" y="20.7" width="3.2" height="46" fill="#c8b99b"/>
+            <rect x="56.8" y="20.7" width="3.2" height="46" fill="#c8b99b"/>
+            <rect x="32.4" y="20.7" width="3.2" height="46" fill="#a8997c"/>
+            <rect x="8" y="66.7" width="52" height="3.2" fill="#c8b99b"/>
+            <text x="34" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">正视图 (1)</text>
+          </g>
+          <line x1="88" y1="12" x2="88" y2="118" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1"/>
+          <g transform="translate(96, 16)">
+            <circle cx="37" cy="39" r="26" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+            <circle cx="37" cy="39" r="23.5" stroke="#c8b99b" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <text x="37" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">顶视图 (7)</text>
+          </g>
+          <line x1="178" y1="12" x2="178" y2="118" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1"/>
+          <g transform="translate(186, 16)">
+            <rect x="4" y="12" width="56" height="5.5" rx="1" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+            <rect x="6" y="17.5" width="52" height="3.2" fill="#c8b99b"/>
+            <rect x="6" y="20.7" width="3.2" height="46" fill="#c8b99b"/>
+            <rect x="54.8" y="20.7" width="3.2" height="46" fill="#c8b99b"/>
+            <rect x="30.4" y="20.7" width="3.2" height="46" fill="#a8997c"/>
+            <rect x="6" y="66.7" width="52" height="3.2" fill="#c8b99b"/>
+            <text x="32" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">侧视图 (3)</text>
+          </g>
+        </svg>`,
+      "hw1-3": `
+        <svg viewBox="0 0 260 130" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="260" height="130" rx="10" class="fill-slate-100 dark:fill-slate-800/70"/>
+          <g transform="translate(12, 16)">
+            <polygon points="15,47 21,47 10,72 7,72" fill="#b08968"/>
+            <polygon points="47,47 53,47 61,72 58,72" fill="#b08968"/>
+            <rect x="6" y="18" width="56" height="31" rx="6" fill="#dfbc8f" stroke="#7f5539" stroke-width="1.1"/>
+            <rect x="14" y="24" width="40" height="19" rx="2" class="fill-slate-100 dark:fill-slate-800" stroke="#9c7554" stroke-width="1"/>
+            <text x="34" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">正视图 (1)</text>
+          </g>
+          <line x1="88" y1="12" x2="88" y2="118" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1"/>
+          <g transform="translate(96, 16)">
+            <rect x="10" y="20" width="54" height="34" rx="4" fill="#dfbc8f" stroke="#7f5539" stroke-width="1.2"/>
+            <text x="37" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">顶视图 (7)</text>
+          </g>
+          <line x1="178" y1="12" x2="178" y2="118" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1"/>
+          <g transform="translate(186, 16)">
+            <polygon points="18,47 23,47 15,72 12,72" fill="#b08968"/>
+            <polygon points="42,47 47,47 52,72 49,72" fill="#b08968"/>
+            <rect x="11" y="18" width="42" height="31" rx="5" fill="#dfbc8f" stroke="#7f5539" stroke-width="1.1"/>
+            <text x="32" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">侧视图 (3)</text>
+          </g>
+        </svg>`,
+      "hw1-4": `
+        <svg viewBox="0 0 260 130" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="260" height="130" rx="10" class="fill-slate-100 dark:fill-slate-800/70"/>
+          <g transform="translate(12, 16)">
+            <path d="M12,26 C12,54 18,69 34,69 C50,69 56,54 56,26 Z" fill="#f7f8fa" stroke="#94a3b8" stroke-width="1.1"/>
+            <ellipse cx="34" cy="26" rx="22" ry="3.5" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+            <text x="34" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">正视图 (1)</text>
+          </g>
+          <line x1="88" y1="12" x2="88" y2="118" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1"/>
+          <g transform="translate(96, 16)">
+            <ellipse cx="37" cy="39" rx="30" ry="16" fill="#f7f8fa" stroke="#94a3b8" stroke-width="1.2"/>
+            <ellipse cx="37" cy="39" rx="24" ry="12" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+            <text x="37" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">顶视图 (7)</text>
+          </g>
+          <line x1="178" y1="12" x2="178" y2="118" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1"/>
+          <g transform="translate(184, 16)">
+            <path d="M4,28 C4,58 13,69 26,69 L48,69 C60,69 64,56 64,20 L4,28 Z" fill="#f7f8fa" stroke="#94a3b8" stroke-width="1.1"/>
+            <text x="34" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">侧视图 (3)</text>
+          </g>
+        </svg>`,
+      "hw2-1": `
+        <svg viewBox="0 0 260 130" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="260" height="130" rx="10" class="fill-slate-100 dark:fill-slate-800/70"/>
+          <g transform="translate(12, 16)">
+            <rect x="8" y="10" width="52" height="60" fill="none" stroke="#1e1815" stroke-width="3.5"/>
+            <rect x="24" y="11" width="2.4" height="58" fill="#1e1815"/>
+            <line x1="9" y1="55" x2="24" y2="55" stroke="#1e1815" stroke-width="2"/>
+            <line x1="9" y1="42" x2="24" y2="42" stroke="#1e1815" stroke-width="2"/>
+            <line x1="9" y1="27" x2="24" y2="27" stroke="#1e1815" stroke-width="2"/>
+            <line x1="26" y1="25" x2="59" y2="25" stroke="#2d2420" stroke-width="2"/>
+            <line x1="26" y1="40" x2="59" y2="40" stroke="#2d2420" stroke-width="2"/>
+            <line x1="26" y1="55" x2="59" y2="55" stroke="#2d2420" stroke-width="2"/>
+            <text x="34" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">正视图 (1)</text>
+          </g>
+          <line x1="88" y1="12" x2="88" y2="118" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1"/>
+          <g transform="translate(96, 16)">
+            <rect x="10" y="30" width="54" height="15" fill="#1e1815" stroke="#475569" stroke-width="1"/>
+            <text x="37" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">顶视图 (7)</text>
+          </g>
+          <line x1="178" y1="12" x2="178" y2="118" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1"/>
+          <g transform="translate(188, 16)">
+            <rect x="20" y="10" width="18" height="60" fill="#1e1815" stroke="#475569" stroke-width="1"/>
+            <text x="29" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">侧视图 (3)</text>
+          </g>
+        </svg>`,
+      "hw2-2": `
+        <svg viewBox="0 0 260 130" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="260" height="130" rx="10" class="fill-slate-100 dark:fill-slate-800/70"/>
+          <g transform="translate(12, 16)">
+            <line x1="34" y1="8" x2="10" y2="70" stroke="#e5c158" stroke-width="2.2"/>
+            <line x1="34" y1="8" x2="58" y2="70" stroke="#e5c158" stroke-width="2.2"/>
+            <line x1="10" y1="70" x2="58" y2="70" stroke="#b89448" stroke-width="1.8"/>
+            <rect x="24" y="30" width="20" height="4" fill="#e9d8a6" stroke="#b08968" stroke-width="0.9"/>
+            <rect x="17" y="48" width="34" height="4.5" fill="#e9d8a6" stroke="#b08968" stroke-width="0.9"/>
+            <text x="34" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">正视图 (1)</text>
+          </g>
+          <line x1="88" y1="12" x2="88" y2="118" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1"/>
+          <g transform="translate(96, 16)">
+            <rect x="14" y="16" width="46" height="46" stroke="#b89448" stroke-width="1.6" fill="none"/>
+            <line x1="14" y1="16" x2="60" y2="62" stroke="#e5c158" stroke-width="1.4"/>
+            <line x1="60" y1="16" x2="14" y2="62" stroke="#e5c158" stroke-width="1.4"/>
+            <rect x="23" y="25" width="28" height="28" fill="#e9d8a6" stroke="#b08968" stroke-width="1"/>
+            <rect x="30" y="32" width="14" height="14" fill="#f3e5b5" stroke="#b08968" stroke-width="0.9"/>
+            <text x="37" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">顶视图 (7)</text>
+          </g>
+          <line x1="178" y1="12" x2="178" y2="118" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1"/>
+          <g transform="translate(186, 16)">
+            <line x1="30" y1="8" x2="6" y2="70" stroke="#e5c158" stroke-width="2.2"/>
+            <line x1="30" y1="8" x2="54" y2="70" stroke="#e5c158" stroke-width="2.2"/>
+            <line x1="6" y1="70" x2="54" y2="70" stroke="#b89448" stroke-width="1.8"/>
+            <rect x="20" y="30" width="20" height="4" fill="#e9d8a6" stroke="#b08968" stroke-width="0.9"/>
+            <rect x="13" y="48" width="34" height="4.5" fill="#e9d8a6" stroke="#b08968" stroke-width="0.9"/>
+            <text x="30" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">侧视图 (3)</text>
+          </g>
+        </svg>`,
+      "hw2-3": `
+        <svg viewBox="0 0 260 130" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="260" height="130" rx="10" class="fill-slate-100 dark:fill-slate-800/70"/>
+          <g transform="translate(12, 16)">
+            <path d="M34,8 C17,26 15,48 25,60" stroke="#1e293b" stroke-width="1.3"/>
+            <path d="M34,8 C51,26 53,48 43,60" stroke="#1e293b" stroke-width="1.3"/>
+            <line x1="34" y1="8" x2="34" y2="60" stroke="#475569" stroke-width="1"/>
+            <path d="M22,58 L46,58 Q42,69 34,69 Q26,69 22,58 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/>
+            <text x="34" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">正视图 (1)</text>
+          </g>
+          <line x1="88" y1="12" x2="88" y2="118" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1"/>
+          <g transform="translate(96, 16)">
+            <circle cx="37" cy="39" r="22" stroke="#1e293b" stroke-width="1.2"/>
+            <circle cx="37" cy="39" r="11" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/>
+            <line x1="15" y1="39" x2="59" y2="39" stroke="#334155" stroke-width="0.9"/>
+            <line x1="37" y1="17" x2="37" y2="61" stroke="#334155" stroke-width="0.9"/>
+            <line x1="21" y1="23" x2="53" y2="55" stroke="#334155" stroke-width="0.9"/>
+            <line x1="53" y1="23" x2="21" y2="55" stroke="#334155" stroke-width="0.9"/>
+            <text x="37" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">顶视图 (7)</text>
+          </g>
+          <line x1="178" y1="12" x2="178" y2="118" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1"/>
+          <g transform="translate(186, 16)">
+            <path d="M30,8 C13,26 11,48 21,60" stroke="#1e293b" stroke-width="1.3"/>
+            <path d="M30,8 C47,26 49,48 39,60" stroke="#1e293b" stroke-width="1.3"/>
+            <line x1="30" y1="8" x2="30" y2="60" stroke="#475569" stroke-width="1"/>
+            <path d="M18,58 L42,58 Q38,69 30,69 Q22,69 18,58 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/>
+            <text x="30" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">侧视图 (3)</text>
+          </g>
+        </svg>`,
+      "hw2-4": `
+        <svg viewBox="0 0 260 130" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="260" height="130" rx="10" class="fill-slate-100 dark:fill-slate-800/70"/>
+          <g transform="translate(12, 16)">
+            <polygon points="14,58 19,58 12,71 10,71" fill="#d4a373"/>
+            <polygon points="49,58 54,58 58,71 56,71" fill="#d4a373"/>
+            <rect x="6" y="10" width="11" height="39" rx="2" fill="#162944"/>
+            <rect x="51" y="10" width="11" height="39" rx="2" fill="#162944"/>
+            <rect x="19" y="13" width="30" height="32" rx="2" fill="#1d3557"/>
+            <rect x="6" y="38" width="13" height="20" rx="3" fill="#23416b"/>
+            <rect x="49" y="38" width="13" height="20" rx="3" fill="#23416b"/>
+            <rect x="19" y="43" width="30" height="15" rx="2" fill="#264673"/>
+            <text x="34" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">正视图 (1)</text>
+          </g>
+          <line x1="88" y1="12" x2="88" y2="118" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1"/>
+          <g transform="translate(96, 16)">
+            <rect x="12" y="16" width="50" height="48" rx="4" fill="#1d3557"/>
+            <rect x="12" y="22" width="11" height="42" rx="3" fill="#23416b"/>
+            <rect x="51" y="22" width="11" height="42" rx="3" fill="#23416b"/>
+            <rect x="24" y="29" width="26" height="33" rx="2" fill="#264673"/>
+            <text x="37" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">顶视图 (7)</text>
+          </g>
+          <line x1="178" y1="12" x2="178" y2="118" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1"/>
+          <g transform="translate(186, 16)">
+            <polygon points="12,58 17,58 10,71 8,71" fill="#d4a373"/>
+            <polygon points="44,58 49,58 53,71 51,71" fill="#d4a373"/>
+            <rect x="8" y="10" width="18" height="48" rx="3" fill="#162944"/>
+            <rect x="21" y="36" width="32" height="22" rx="5" fill="#23416b"/>
+            <text x="30" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">侧视图 (3)</text>
+          </g>
+        </svg>`,
+      "hw3-1": `
+        <svg viewBox="0 0 260 130" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="260" height="130" rx="10" class="fill-slate-100 dark:fill-slate-800/70"/>
+          <g transform="translate(12, 16)">
+            <rect x="4" y="18" width="60" height="9" rx="1" fill="#eceae4" stroke="#94a3b8" stroke-width="1"/>
+            <path d="M24,27 Q26,48 12,68 L56,68 Q42,48 44,27 Z" fill="#e5c158" stroke="#b8860b" stroke-width="1"/>
+            <text x="34" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">正视图 (1)</text>
+          </g>
+          <line x1="88" y1="12" x2="88" y2="118" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1"/>
+          <g transform="translate(96, 16)">
+            <circle cx="37" cy="39" r="26" fill="#eceae4" stroke="#94a3b8" stroke-width="1.2"/>
+            <circle cx="37" cy="39" r="13" stroke="#b8860b" stroke-width="1" stroke-dasharray="3 2"/>
+            <text x="37" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">顶视图 (7)</text>
+          </g>
+          <line x1="178" y1="12" x2="178" y2="118" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1"/>
+          <g transform="translate(186, 16)">
+            <rect x="2" y="18" width="60" height="9" rx="1" fill="#eceae4" stroke="#94a3b8" stroke-width="1"/>
+            <path d="M22,27 Q24,48 10,68 L54,68 Q40,48 42,27 Z" fill="#e5c158" stroke="#b8860b" stroke-width="1"/>
+            <text x="32" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">侧视图 (3)</text>
+          </g>
+        </svg>`,
+      "hw3-2": `
+        <svg viewBox="0 0 260 130" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="260" height="130" rx="10" class="fill-slate-100 dark:fill-slate-800/70"/>
+          <g transform="translate(12, 16)">
+            <rect x="6" y="12" width="56" height="5" rx="1" fill="#1e293b"/>
+            <path d="M19,17 L8,58 Q8,68 28,69" stroke="#c8ad7f" stroke-width="1.5" fill="none"/>
+            <path d="M26,17 L19,60 Q19,68 31,69" stroke="#c8ad7f" stroke-width="1.5" fill="none"/>
+            <path d="M42,17 L49,60 Q49,68 37,69" stroke="#c8ad7f" stroke-width="1.5" fill="none"/>
+            <path d="M49,17 L60,58 Q60,68 40,69" stroke="#c8ad7f" stroke-width="1.5" fill="none"/>
+            <line x1="26" y1="69" x2="42" y2="69" stroke="#a68a56" stroke-width="2.2"/>
+            <text x="34" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">正视图 (1)</text>
+          </g>
+          <line x1="88" y1="12" x2="88" y2="118" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1"/>
+          <g transform="translate(96, 16)">
+            <circle cx="37" cy="39" r="26" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+            <circle cx="37" cy="39" r="9" stroke="#c8ad7f" stroke-width="1.1" stroke-dasharray="2 2"/>
+            <text x="37" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">顶视图 (7)</text>
+          </g>
+          <line x1="178" y1="12" x2="178" y2="118" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1"/>
+          <g transform="translate(186, 16)">
+            <rect x="4" y="12" width="56" height="5" rx="1" fill="#1e293b"/>
+            <path d="M17,17 L6,58 Q6,68 26,69" stroke="#c8ad7f" stroke-width="1.5" fill="none"/>
+            <path d="M24,17 L17,60 Q17,68 29,69" stroke="#c8ad7f" stroke-width="1.5" fill="none"/>
+            <path d="M40,17 L47,60 Q47,68 35,69" stroke="#c8ad7f" stroke-width="1.5" fill="none"/>
+            <path d="M47,17 L58,58 Q58,68 38,69" stroke="#c8ad7f" stroke-width="1.5" fill="none"/>
+            <line x1="24" y1="69" x2="40" y2="69" stroke="#a68a56" stroke-width="2.2"/>
+            <text x="32" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">侧视图 (3)</text>
+          </g>
+        </svg>`,
+      "hw3-3": `
+        <svg viewBox="0 0 260 130" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="260" height="130" rx="10" class="fill-slate-100 dark:fill-slate-800/70"/>
+          <g transform="translate(12, 16)">
+            <polygon points="17,56 21,56 13,71 10,71" fill="#d4a373"/>
+            <polygon points="48,56 52,56 58,71 55,71" fill="#d4a373"/>
+            <rect x="10" y="8" width="48" height="50" rx="1.5" fill="#eef1f4" stroke="#94a3b8" stroke-width="1"/>
+            <rect x="12" y="10" width="44" height="11" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.6"/>
+            <path d="M21,10 A3.8,3 0 0,0 28.6,10 Z" fill="#1e293b"/>
+            <path d="M39.4,10 A3.8,3 0 0,0 47,10 Z" fill="#1e293b"/>
+            <rect x="12" y="22" width="44" height="11" fill="#e6ccb2" stroke="#b08968" stroke-width="0.6"/>
+            <path d="M21,22 A3.8,3 0 0,0 28.6,22 Z" fill="#1e293b"/>
+            <path d="M39.4,22 A3.8,3 0 0,0 47,22 Z" fill="#1e293b"/>
+            <rect x="12" y="34" width="44" height="11" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.6"/>
+            <path d="M21,34 A3.8,3 0 0,0 28.6,34 Z" fill="#1e293b"/>
+            <path d="M39.4,34 A3.8,3 0 0,0 47,34 Z" fill="#1e293b"/>
+            <rect x="12" y="46" width="44" height="11" fill="#ddb892" stroke="#b08968" stroke-width="0.6"/>
+            <path d="M21,46 A3.8,3 0 0,0 28.6,46 Z" fill="#1e293b"/>
+            <path d="M39.4,46 A3.8,3 0 0,0 47,46 Z" fill="#1e293b"/>
+            <text x="34" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">正视图 (1)</text>
+          </g>
+          <line x1="88" y1="12" x2="88" y2="118" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1"/>
+          <g transform="translate(96, 16)">
+            <rect x="12" y="22" width="50" height="30" rx="1.5" fill="#eef1f4" stroke="#94a3b8" stroke-width="1.2"/>
+            <text x="37" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">顶视图 (7)</text>
+          </g>
+          <line x1="178" y1="12" x2="178" y2="118" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1"/>
+          <g transform="translate(186, 16)">
+            <polygon points="18,56 22,56 14,71 11,71" fill="#d4a373"/>
+            <polygon points="38,56 42,56 48,71 45,71" fill="#d4a373"/>
+            <rect x="14" y="8" width="32" height="50" rx="1.5" fill="#eef1f4" stroke="#94a3b8" stroke-width="1"/>
+            <text x="30" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">侧视图 (3)</text>
+          </g>
+        </svg>`,
+      "hw3-4": `
+        <svg viewBox="0 0 260 130" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="260" height="130" rx="10" class="fill-slate-100 dark:fill-slate-800/70"/>
+          <g transform="translate(12, 16)">
+            <path d="M4,46 Q34,62 64,46" stroke="#4b2c5e" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path d="M18,50 L21,26 Q34,30 47,26 L50,50 Z" fill="#4b2c5e" stroke="#2e193b" stroke-width="1"/>
+            <ellipse cx="34" cy="26" rx="13" ry="3" fill="#331a42"/>
+            <text x="34" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">正视图 (1)</text>
+          </g>
+          <line x1="88" y1="12" x2="88" y2="118" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1"/>
+          <g transform="translate(96, 16)">
+            <ellipse cx="37" cy="39" rx="28" ry="24" fill="#5e3a76" stroke="#3a204a" stroke-width="1.2"/>
+            <ellipse cx="37" cy="39" rx="14" ry="12" fill="#4b2c5e" stroke="#2e193b" stroke-width="1"/>
+            <ellipse cx="37" cy="39" rx="10" ry="8" fill="#331a42"/>
+            <text x="37" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">顶视图 (7)</text>
+          </g>
+          <line x1="178" y1="12" x2="178" y2="118" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1"/>
+          <g transform="translate(186, 16)">
+            <path d="M4,50 Q32,39 60,52" stroke="#4b2c5e" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path d="M18,48 L21,26 Q32,30 43,26 L46,48 Z" fill="#4b2c5e" stroke="#2e193b" stroke-width="1"/>
+            <text x="32" y="88" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">侧视图 (3)</text>
+          </g>
+        </svg>`
+    };
+
+    const STORAGE_KEY_PROGRESS = 'blender_tutorial_progress_v2';
+    const STORAGE_KEY_THEME = 'blender_tutorial_theme_v1';
+    let completedSet = new Set();
+    let currentModelId = null;
+    let currentShortcutCategory = '全部';
+
+    function getAllModelsFlat() {
+      const list = [];
+      TUTORIAL_DATA.forEach(group => {
+        group.models.forEach(model => list.push({ ...model, groupTitle: group.title }));
+      });
+      return list;
+    }
+
+    function init() {
+      loadTheme();
+      loadProgress();
+      renderSidebar();
+      renderDirectoryGrid();
+      updateProgressUI();
+      setupSearch();
+      renderShortcutCategoryTabs();
+      renderShortcutList();
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_PROGRESS);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) completedSet = new Set(arr);
+        }
+      } catch (e) {}
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify([...completedSet]));
+      } catch (e) {}
+    }
+
+    function updateProgressUI() {
+      const done = completedSet.size;
+      const total = getAllModelsFlat().length || 12;
+      const pct = Math.round((done / total) * 100);
+      const sidebarText = document.getElementById('sidebarProgressText');
+      const sidebarBar = document.getElementById('sidebarProgressBar');
+      const topCount = document.getElementById('topProgressCount');
+      if (sidebarText) sidebarText.textContent = `${done} / ${total} 件`;
+      if (sidebarBar) sidebarBar.style.width = `${pct}%`;
+      if (topCount) topCount.textContent = `${done}`;
+    }
+
+    function resetProgress() {
+      const modal = document.getElementById('resetModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('resetModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmResetProgress() {
+      completedSet.clear();
+      saveProgress();
+      updateProgressUI();
+      renderSidebar();
+      renderDirectoryGrid();
+      if (currentModelId) openModelDetail(currentModelId, false);
+      closeResetModal();
+    }
+
+    function toggleComplete(modelId) {
+      if (completedSet.has(modelId)) {
+        completedSet.delete(modelId);
+      } else {
+        completedSet.add(modelId);
+      }
+      saveProgress();
+      updateProgressUI();
+      renderSidebar();
+      renderDirectoryGrid();
+      if (currentModelId === modelId) {
+        openModelDetail(modelId, false);
+      }
+    }
+
+    function switchFigureView(modelId, mode) {
+      const perspEl = document.getElementById(`view-persp-${modelId}`);
+      const orthoEl = document.getElementById(`view-ortho-${modelId}`);
+      const perspBtn = document.getElementById(`btn-persp-${modelId}`);
+      const orthoBtn = document.getElementById(`btn-ortho-${modelId}`);
+      if (!perspEl || !orthoEl || !perspBtn || !orthoBtn) return;
+
+      const activeClasses = ['bg-white', 'dark:bg-slate-800', 'text-slate-800', 'dark:text-white', 'shadow-sm'];
+      const inactiveClasses = ['text-slate-500', 'dark:text-slate-400', 'hover:text-slate-700', 'dark:hover:text-slate-200'];
+
+      if (mode === 'ortho') {
+        perspEl.classList.add('hidden');
+        orthoEl.classList.remove('hidden');
+        orthoBtn.classList.add(...activeClasses);
+        orthoBtn.classList.remove(...inactiveClasses);
+        perspBtn.classList.remove(...activeClasses);
+        perspBtn.classList.add(...inactiveClasses);
+      } else {
+        orthoEl.classList.add('hidden');
+        perspEl.classList.remove('hidden');
+        perspBtn.classList.add(...activeClasses);
+        perspBtn.classList.remove(...inactiveClasses);
+        orthoBtn.classList.remove(...activeClasses);
+        orthoBtn.classList.add(...inactiveClasses);
+      }
+    }
+
+    function loadTheme() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_THEME);
+        if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      if (!sidebar || !overlay) return;
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      }
+    }
+
+    function formatText(text) {
+      if (!text) return '';
+      let out = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      out = out.replace(/`([^`]+)`/g, (_, key) => {
+        const cleanKey = key.trim();
+        const tip = SHORTCUT_KEY_MAP[cleanKey] ? `（${SHORTCUT_KEY_MAP[cleanKey]}）` : '';
+        const escaped = cleanKey.replace(/'/g, "\\'");
+        return `<kbd class="cursor-pointer hover:border-amber-400 transition" title="点击在快捷键大全中查看" onclick="openShortcutModal('${escaped}')">${cleanKey}</kbd>${tip ? `<span class="text-[11px] text-amber-700 dark:text-amber-400 font-medium mr-0.5">${tip}</span>` : ''}`;
+      });
+
+      out = out.replace(/`?(#[0-9A-Fa-f]{6})`?/g, (_, hex) => {
+        return `<span class="color-chip"><span class="color-dot" style="background-color:${hex}"></span>${hex}</span>`;
+      });
+
+      out = out.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-slate-900 dark:text-white">$1</strong>');
+      return out;
+    }
+
+    function renderStepDiagram(heading) {
+      const h = heading || '';
+      if (h.includes('材质') || h.includes('上色')) {
+        return `
+          <svg viewBox="0 0 240 130" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="130" rx="10" class="fill-slate-100 dark:fill-slate-800/80"/>
+            <rect x="18" y="16" width="122" height="98" rx="6" class="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700"/>
+            <rect x="18" y="16" width="122" height="20" rx="6" fill="#0f172a"/>
+            <text x="28" y="30" font-size="9" fill="#f8fafc" font-weight="600">原理化 BSDF</text>
+            <text x="28" y="52" font-size="8.5" class="fill-slate-600 dark:fill-slate-300">基础色 (Color)</text>
+            <rect x="96" y="43" width="34" height="12" rx="3" fill="#e5c158" stroke="#94a3b8"/>
+            <text x="28" y="74" font-size="8.5" class="fill-slate-600 dark:fill-slate-300">金属度 (Metallic)</text>
+            <rect x="96" y="66" width="34" height="8" rx="4" class="fill-slate-200 dark:fill-slate-700"/>
+            <rect x="96" y="66" width="24" height="8" rx="4" fill="#6366f1"/>
+            <text x="28" y="96" font-size="8.5" class="fill-slate-600 dark:fill-slate-300">粗糙度 (Roughness)</text>
+            <rect x="96" y="88" width="34" height="8" rx="4" class="fill-slate-200 dark:fill-slate-700"/>
+            <rect x="96" y="88" width="14" height="8" rx="4" fill="#f59e0b"/>
+            <circle cx="192" cy="65" r="28" fill="url(#matGrad)"/>
+            <defs>
+              <radialGradient id="matGrad" cx="35%" cy="30%" r="65%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="55%" stop-color="#94a3b8"/>
+                <stop offset="100%" stop-color="#1e293b"/>
+              </radialGradient>
+            </defs>
+            <text x="192" y="108" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">材质球预览</text>
+          </svg>`;
+      }
+      if (h.includes('布尔') || h.includes('挖') || h.includes('凹口')) {
+        return `
+          <svg viewBox="0 0 240 130" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="130" rx="10" class="fill-slate-100 dark:fill-slate-800/80"/>
+            <rect x="26" y="30" width="54" height="70" rx="4" fill="#334155" stroke="#0f172a"/>
+            <circle cx="66" cy="65" r="18" fill="#f97316" fill-opacity="0.35" stroke="#f97316" stroke-dasharray="3 2" stroke-width="1.5"/>
+            <path d="M98 65 H132" stroke="#6366f1" stroke-width="2" marker-end="url(#arrow)"/>
+            <text x="115" y="57" text-anchor="middle" font-size="8.5" fill="#6366f1" font-weight="600">差集</text>
+            <rect x="150" y="30" width="54" height="70" rx="4" fill="#334155" stroke="#0f172a"/>
+            <circle cx="177" cy="65" r="14" class="fill-slate-100 dark:fill-slate-800" stroke="#94a3b8" stroke-width="1.2"/>
+            <defs><marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6366f1"/></marker></defs>
+            <text x="120" y="118" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">布尔修改器 · 差集挖孔</text>
+          </svg>`;
+      }
+      if (h.includes('圆角') || h.includes('倒角') || h.includes('比例编辑') || h.includes('波浪') || h.includes('靠背')) {
+        return `
+          <svg viewBox="0 0 240 130" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="130" rx="10" class="fill-slate-100 dark:fill-slate-800/80"/>
+            <path d="M36 92 V38 H90" stroke="#475569" stroke-width="3" fill="none"/>
+            <text x="63" y="108" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">直角边</text>
+            <path d="M104 65 H136" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrow2)"/>
+            <text x="120" y="56" text-anchor="middle" font-size="8.5" fill="#d97706" font-weight="600">Ctrl+B</text>
+            <path d="M150 92 V60 Q150 38 172 38 H204" stroke="#6366f1" stroke-width="3" fill="none"/>
+            <text x="177" y="108" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">圆角过渡</text>
+            <defs><marker id="arrow2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f59e0b"/></marker></defs>
+          </svg>`;
+      }
+      if (h.includes('复制') || h.includes('阵列') || h.includes('折成') || h.includes('四条') || h.includes('放射')) {
+        return `
+          <svg viewBox="0 0 240 130" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="130" rx="10" class="fill-slate-100 dark:fill-slate-800/80"/>
+            <rect x="28" y="34" width="28" height="60" rx="3" fill="#6366f1" opacity="0.9"/>
+            <rect x="70" y="34" width="28" height="60" rx="3" fill="#6366f1" opacity="0.65"/>
+            <rect x="112" y="34" width="28" height="60" rx="3" fill="#6366f1" opacity="0.45"/>
+            <rect x="154" y="34" width="28" height="60" rx="3" fill="#6366f1" opacity="0.3"/>
+            <path d="M42 26 Q105 8 168 26" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="3 2" fill="none"/>
+            <text x="120" y="114" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">Shift+D 复制 / 阵列排布</text>
+          </svg>`;
+      }
+      return `
+        <svg viewBox="0 0 240 130" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="240" height="130" rx="10" class="fill-slate-100 dark:fill-slate-800/80"/>
+          <polygon points="120,24 172,50 172,90 120,114 68,90 68,50" fill="#6366f1" fill-opacity="0.16" stroke="#6366f1" stroke-width="1.6"/>
+          <line x1="120" y1="24" x2="120" y2="70" stroke="#6366f1" stroke-width="1" stroke-dasharray="3 2"/>
+          <line x1="68" y1="50" x2="120" y2="70" stroke="#6366f1" stroke-width="1.2"/>
+          <line x1="172" y1="50" x2="120" y2="70" stroke="#6366f1" stroke-width="1.2"/>
+          <line x1="120" y1="70" x2="120" y2="114" stroke="#6366f1" stroke-width="1.2"/>
+          <line x1="120" y1="70" x2="195" y2="70" stroke="#ef4444" stroke-width="1.8"/>
+          <text x="200" y="73" font-size="9" fill="#ef4444" font-weight="700">X</text>
+          <line x1="120" y1="70" x2="120" y2="10" stroke="#3b82f6" stroke-width="1.8"/>
+          <text x="125" y="16" font-size="9" fill="#3b82f6" font-weight="700">Z</text>
+          <text x="120" y="124" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">G 移动 · S 缩放 · E 挤出</text>
+        </svg>`;
+    }
+
+    function renderSidebar() {
+      const nav = document.getElementById('tocNav');
+      if (!nav) return;
+      nav.innerHTML = TUTORIAL_DATA.map(group => `
+        <div class="space-y-1">
+          <div class="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">${group.title}</div>
+          ${group.models.map(model => {
+            const done = completedSet.has(model.id);
+            const active = currentModelId === model.id;
+            return `
+              <button
+                type="button"
+                onclick="openModelDetail('${model.id}')"
+                data-toc-id="${model.id}"
+                class="toc-link w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left text-xs transition ${active ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 font-semibold' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}"
+              >
+                <span class="truncate">${model.title}</span>
+                <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] shrink-0 ${done ? 'bg-emerald-500 text-white' : 'border border-slate-300 dark:border-slate-600'}">
+                  ${done ? '✓' : ''}
+                </span>
+              </button>`;
+          }).join('')}
+        </div>
+      `).join('');
+    }
+
+    function renderDirectoryGrid(filterQuery = '') {
+      const grid = document.getElementById('directoryGrid');
+      const emptyState = document.getElementById('emptySearchState');
+      if (!grid) return;
+
+      const q = filterQuery.trim().toLowerCase();
+      let totalMatched = 0;
+
+      const html = TUTORIAL_DATA.map(group => {
+        const matched = group.models.filter(m => {
+          if (!q) return true;
+          const inTitle = m.title.toLowerCase().includes(q) || m.caption.toLowerCase().includes(q);
+          const inSections = m.sections.some(s =>
+            s.heading.toLowerCase().includes(q) || s.items.some(i => i.toLowerCase().includes(q))
+          );
+          return inTitle || inSections;
+        });
+        totalMatched += matched.length;
+        if (!matched.length) return '';
+
+        return `
+          <section class="space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+              <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">${group.title}</h3>
+              <span class="text-xs text-slate-500 dark:text-slate-400">共 ${matched.length} 件</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4">
+              ${matched.map(model => {
+                const done = completedSet.has(model.id);
+                return `
+                  <article
+                    onclick="openModelDetail('${model.id}')"
+                    class="group cursor-pointer rounded-2xl bg-white dark:bg-slate-900 border ${done ? 'border-emerald-300 dark:border-emerald-800/80' : 'border-slate-200 dark:border-slate-800'} hover:border-indigo-400 dark:hover:border-indigo-600 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col"
+                  >
+                    <div class="p-3 bg-slate-50/70 dark:bg-slate-950/40 border-b border-slate-100 dark:border-slate-800/80">
+                      <div class="h-40 w-full">${MODEL_SVGS[model.id] || ''}</div>
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                      <div>
+                        <div class="flex items-center justify-between gap-2">
+                          <h4 class="font-bold text-base text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">${model.title}</h4>
+                          <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${done ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}">
+                            ${done ? '已完成' : '未完成'}
+                          </span>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">${model.caption}</p>
+                      </div>
+                      <div class="flex items-center justify-between text-xs font-medium text-indigo-600 dark:text-indigo-400">
+                        <span>共 ${model.sections.length} 个步骤阶段</span>
+                        <span class="inline-flex items-center gap-1 group-hover:translate-x-0.5 transition">进入教程 →</span>
+                      </div>
+                    </div>
+                  </article>`;
+              }).join('')}
+            </div>
+          </section>`;
+      }).join('');
+
+      grid.innerHTML = html;
+      if (emptyState) {
+        emptyState.classList.toggle('hidden', totalMatched > 0);
+      }
+    }
+
+    function showDirectoryView() {
+      currentModelId = null;
+      document.getElementById('directoryView')?.classList.remove('hidden');
+      document.getElementById('detailView')?.classList.add('hidden');
+      document.getElementById('backToDirBtn')?.classList.add('hidden');
+      renderSidebar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openModelDetail(modelId, scrollTop = true) {
+      const all = getAllModelsFlat();
+      const idx = all.findIndex(m => m.id === modelId);
+      if (idx === -1) return;
+      const model = all[idx];
+      const prev = idx > 0 ? all[idx - 1] : null;
+      const next = idx < all.length - 1 ? all[idx + 1] : null;
+      const done = completedSet.has(model.id);
+
+      currentModelId = modelId;
+      toggleSidebar(false);
+      document.getElementById('directoryView')?.classList.add('hidden');
+      document.getElementById('detailView')?.classList.remove('hidden');
+      document.getElementById('backToDirBtn')?.classList.remove('hidden');
+      renderSidebar();
+
+      const navHtml = `
+        <button type="button" onclick="showDirectoryView()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+          ← 返回目录
+        </button>
+        <div class="flex items-center gap-2">
+          ${prev ? `<button type="button" onclick="openModelDetail('${prev.id}')" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition">上一件：${prev.shortTitle}</button>` : ''}
+          ${next ? `<button type="button" onclick="openModelDetail('${next.id}')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition">下一件：${next.shortTitle} →</button>` : ''}
+        </div>`;
+
+      document.getElementById('detailNavTop').innerHTML = navHtml;
+      document.getElementById('detailNavBottom').innerHTML = navHtml;
+
+      document.getElementById('detailContent').innerHTML = `
+        <article class="model-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 mb-1">${model.groupTitle}</div>
+              <h2 class="text-2xl font-bold text-slate-900 dark:text-white">${model.title}</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">${model.caption}</p>
+            </div>
+            <button
+              type="button"
+              onclick="toggleComplete('${model.id}')"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold border transition shrink-0 ${done ? 'bg-emerald-500 border-emerald-500 text-white hover:bg-emerald-600' : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-400'}"
+            >
+              <span>${done ? '✓ 已完成打卡' : '○ 标记为已完成'}</span>
+            </button>
+          </div>
+
+          <div class="p-5 sm:p-6 space-y-6">
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-950/40 p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-600 dark:text-slate-300">模型结构参考图（对照 Blender 视角快捷键 1 / 3 / 7）</span>
+                <div class="inline-flex p-0.5 rounded-lg bg-slate-200/80 dark:bg-slate-800 text-xs font-medium">
+                  <button type="button" id="btn-persp-${model.id}" onclick="switchFigureView('${model.id}', 'persp')" class="px-3 py-1 rounded-md bg-white dark:bg-slate-800 text-slate-800 dark:text-white shadow-sm transition">透视图</button>
+                  <button type="button" id="btn-ortho-${model.id}" onclick="switchFigureView('${model.id}', 'ortho')" class="px-3 py-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition">三视图</button>
+                </div>
+              </div>
+              <div id="view-persp-${model.id}" class="h-64 sm:h-72 w-full">${MODEL_SVGS[model.id] || ''}</div>
+              <div id="view-ortho-${model.id}" class="hidden h-64 sm:h-72 w-full">${MODEL_THREE_VIEWS[model.id] || ''}</div>
+            </div>
+
+            <div class="space-y-5">
+              ${model.sections.map((section, sIdx) => `
+                <section class="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 bg-white dark:bg-slate-900/60">
+                  <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                    <div class="md:col-span-7 space-y-3">
+                      <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs flex items-center justify-center font-bold">${sIdx + 1}</span>
+                        <span>${section.heading}</span>
+                      </h3>
+                      <ol class="space-y-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300 list-decimal pl-5">
+                        ${section.items.map(item => `<li>${formatText(item)}</li>`).join('')}
+                      </ol>
+                    </div>
+                    <div class="md:col-span-5">
+                      <div class="h-44 w-full rounded-xl overflow-hidden border border-slate-200/80 dark:border-slate-700/80">
+                        ${renderStepDiagram(section.heading)}
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              `).join('')}
+            </div>
+          </div>
+        </article>`;
+
+      if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setupSearch() {
+      const input = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (!input) return;
+      input.addEventListener('input', () => {
+        const val = input.value;
+        if (clearBtn) clearBtn.classList.toggle('hidden', !val);
+        if (currentModelId) showDirectoryView();
+        renderDirectoryGrid(val);
+      });
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (input) input.value = '';
+      if (clearBtn) clearBtn.classList.add('hidden');
+      renderDirectoryGrid('');
+    }
+
+    function openShortcutModal(prefillQuery = '') {
+      const modal = document.getElementById('shortcutModal');
+      const input = document.getElementById('shortcutSearchInput');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (input) {
+        input.value = prefillQuery;
+        if (prefillQuery) currentShortcutCategory = '全部';
+      }
+      renderShortcutCategoryTabs();
+      renderShortcutList();
+    }
+
+    function closeShortcutModal() {
+      const modal = document.getElementById('shortcutModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderShortcutCategoryTabs() {
+      const container = document.getElementById('shortcutCategoryTabs');
+      if (!container) return;
+      const categories = ['全部', ...new Set(SHORTCUT_DB.map(i => i.category))];
+      container.innerHTML = categories.map(cat => {
+        const active = currentShortcutCategory === cat;
+        return `<button type="button" onclick="currentShortcutCategory='${cat}'; renderShortcutCategoryTabs(); renderShortcutList();" class="px-2.5 py-1 rounded-full font-medium transition ${active ? 'bg-amber-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}">${cat}</button>`;
+      }).join('');
+    }
+
+    function renderShortcutList() {
+      const container = document.getElementById('shortcutListContainer');
+      const input = document.getElementById('shortcutSearchInput');
+      if (!container) return;
+      const q = (input ? input.value : '').trim().toLowerCase();
+      const filtered = SHORTCUT_DB.filter(item => {
+        const matchCat = currentShortcutCategory === '全部' || item.category === currentShortcutCategory;
+        const matchText = !q ||
+          item.key.toLowerCase().includes(q) ||
+          item.name.toLowerCase().includes(q) ||
+          item.desc.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-slate-400">未找到匹配的快捷键或工具。</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => `
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <kbd>${item.key}</kbd>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 font-semibold">${item.category}</span>
+          </div>
+          <div class="text-sm font-bold text-slate-900 dark:text-white">${item.name}</div>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${item.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
